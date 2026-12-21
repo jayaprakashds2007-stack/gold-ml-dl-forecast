@@ -1,0 +1,4 @@
+[train] group=dl threads=3 samples=66064 features=68 data_last_close=2026-12-21 10:15:00
+[train] final  LSTM-t         fit+predict    50.5s
+[train] final  GRU-t          fit+predict    63.8s
+[train] final  TCN-t          fit+predict   169.5s

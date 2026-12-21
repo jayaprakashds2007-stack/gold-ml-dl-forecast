@@ -1,0 +1,23 @@
+[train] group=dl threads=5 samples=66063 features=68 data_last_close=2026-12-18 13:15:00
+[train] fold1  LSTM-t         fit+predict    31.5s
+[train] fold1  GRU-t          fit+predict    44.3s
+[train] fold1  TCN-t          fit+predict    90.9s
+[train] fold1  Transformer-t  fit+predict   193.6s
+[train] fold1  GRU-MDN        fit+predict    57.1s
+[train] fold2  LSTM-t         fit+predict    44.8s
+[train] fold2  GRU-t          fit+predict    69.0s
+[train] fold2  TCN-t          fit+predict   104.9s
+[train] fold2  Transformer-t  fit+predict   174.1s
+[train] fold2  GRU-MDN        fit+predict    73.1s
+[train] fold3  LSTM-t         fit+predict   103.6s
+[train] fold3  GRU-t          fit+predict   126.1s
+[train] fold3  TCN-t          fit+predict   141.4s
+[train] fold3  Transformer-t  fit+predict   160.3s
+[train] fold3  GRU-MDN        fit+predict    38.2s
+[train] final  LSTM-t         fit+predict    28.1s
+[train] final  GRU-t          fit+predict    44.8s
+[train] final  TCN-t          fit+predict   107.3s
+[train] group=dl threads=3 samples=66063 features=68 data_last_close=2026-12-18 13:15:00
+[train] final  Transformer-t  fit+predict   542.6s
+[train] final  GRU-MDN        fit+predict    60.6s
+[train] group=dl done in 10.2 min

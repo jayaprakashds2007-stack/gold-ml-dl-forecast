@@ -1,0 +1,29 @@
+[train] group=ml threads=6 samples=66063 features=68 data_last_close=2026-12-18 13:15:00
+[train] fold1  RW-EWMA        fit+predict     1.0s
+[train] fold1  GARCH-t        fit+predict     4.5s
+[train] fold1  XGBoost        fit+predict   282.9s
+[train] fold1  LightGBM       fit+predict   117.5s
+[train] fold1  CatBoost       fit+predict   134.1s
+[train] fold1  RandomForest   fit+predict    56.5s
+[train] fold1  GPR            fit+predict   239.6s
+[train] fold1  ESN            fit+predict   366.8s
+[train] fold2  RW-EWMA        fit+predict     1.2s
+[train] group=ml threads=6 samples=66063 features=68 data_last_close=2026-12-18 13:15:00
+[train] fold2  GARCH-t        fit+predict     4.8s
+[train] fold2  XGBoost        fit+predict   200.3s
+[train] fold2  LightGBM       fit+predict    68.0s
+[train] fold2  CatBoost       fit+predict   122.2s
+[train] fold2  RandomForest   fit+predict    68.7s
+[train] group=ml threads=4 samples=66063 features=68 data_last_close=2026-12-18 13:15:00
+[train] group=ml threads=4 samples=66063 features=68 data_last_close=2026-12-18 13:15:00
+[train] final  RW-EWMA        fit+predict     1.1s
+[train] final  GARCH-t        fit+predict     6.7s
+[train] fold2  GPR            fit+predict   185.7s
+[train] fold2  ESN            fit+predict   342.1s
+[train] fold3  RW-EWMA        fit+predict     1.4s
+[train] fold3  GARCH-t        fit+predict     5.8s
+[train] final  XGBoost        fit+predict   592.9s
+[train] final  LightGBM       fit+predict   143.7s
+[train] fold3  XGBoost        fit+predict   346.0s
+[train] final  CatBoost       fit+predict   222.5s
+[train] fold3  LightGBM       fit+predict   186.5s
