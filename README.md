@@ -15,6 +15,21 @@ For each horizon, from the latest closed M15 bar (entry price S0), it outputs:
 
 This is research code. It contains no execution or trading logic, and nothing in it is investment advice.
 
+## Results at a glance
+
+Full report: [`gold_engine/results/REPORT.md`](gold_engine/results/REPORT.md). Out-of-sample means over three
+walk-forward test blocks covering 2026-04-21 → 2026-12-18, about 15.9k M15 decision points.
+
+* **Price distribution, 5m–60m:** the stacked ML + DL ensemble beats a zero-drift EWMA random walk on CRPS by
+  1.9–2.5% at every horizon (Diebold-Mariano p < 0.001). Its 90% and 95% intervals cover 89.8–90.8% and 95.1–95.4%.
+* **Barrier probabilities, 15m–60m:** 9.5–11.8% Brier skill over a volatility-only logistic baseline.
+* **Direction: no edge.** No model beats the better of always-up and always-down (picked with hindsight) by more
+  than 0.5 percentage points, and no directional Brier score is better than 0.249 (a 50/50 guess scores 0.250).
+* **4h–24h:** no distributional skill (24h CRPS is 4.8% worse than the random walk, p = 0.004), and P(up) is poorly
+  calibrated (ECE up to 14.5%). The report flags these rows rather than tuning them away after the fact.
+* **Model ranking at 15m (CRPS skill vs RW):** Stack-ML+DL 2.35%, Stack-ML 2.30%, XGBoost 2.26%, Stack-DL 2.03%,
+  TCN-t 2.02%, LightGBM 1.98%; GPR −3.7% and Random Forest −0.2% are worse than the benchmark.
+
 ## Repository layout
 
 ```

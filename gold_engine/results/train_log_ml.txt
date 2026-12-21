@@ -27,3 +27,12 @@
 [train] fold3  XGBoost        fit+predict   346.0s
 [train] final  CatBoost       fit+predict   222.5s
 [train] fold3  LightGBM       fit+predict   186.5s
+[train] final  RandomForest   fit+predict   135.4s
+[train] final  GPR            fit+predict   252.2s
+[train] fold3  CatBoost       fit+predict   290.7s
+[train] fold3  RandomForest   fit+predict   145.4s
+[train] fold3  GPR            fit+predict   247.6s
+[train] final  ESN            fit+predict  1433.0s
+[train] group=ml done in 46.6 min
+[train] fold3  ESN            fit+predict  1138.5s
+[train] group=ml done in 48.3 min

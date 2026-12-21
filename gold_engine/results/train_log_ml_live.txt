@@ -1,0 +1,13 @@
+[train] group=ml threads=4 samples=66064 features=68 data_last_close=2026-12-21 10:15:00
+[train] final  RW-EWMA        fit+predict     1.7s
+[train] final  GARCH-t        fit+predict     6.3s
+[train] group=ml threads=4 samples=66064 features=68 data_last_close=2026-12-21 10:15:00
+[train] final  XGBoost        fit+predict   599.8s
+[train] final  ESN            fit+predict   603.3s
+[train] final  LightGBM       fit+predict   274.5s
+[train] final  GPR            fit+predict   215.1s
+[train] final  CatBoost       fit+predict   183.5s
+[train] final  RandomForest   fit+predict   119.8s
+[train] group=ml done in 15.7 min
+[train] final  RandomForest   fit+predict   118.3s
+[train] group=ml done in 19.9 min

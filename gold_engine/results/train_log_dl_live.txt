@@ -2,3 +2,6 @@
 [train] final  LSTM-t         fit+predict    50.5s
 [train] final  GRU-t          fit+predict    63.8s
 [train] final  TCN-t          fit+predict   169.5s
+[train] final  Transformer-t  fit+predict   275.4s
+[train] final  GRU-MDN        fit+predict    92.6s
+[train] group=dl done in 11.0 min

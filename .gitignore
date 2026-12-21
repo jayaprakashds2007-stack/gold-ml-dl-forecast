@@ -10,3 +10,4 @@ gold_engine/results/stdout_*.txt
 gold_engine/results/stderr_*.txt
 gold_engine/results/smoke*.log
 gold_engine/local_csv/
+gold_engine/results/eval_*.log

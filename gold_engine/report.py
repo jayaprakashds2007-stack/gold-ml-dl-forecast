@@ -52,7 +52,8 @@ def write_report(meta, checks, folds, summ, by_fold, dm, of, fc, weights, fits, 
     w(f"* **Samples:** {n_samples:,} M15 decision points × {n_feat} causal features (M15 + M1 realised vol + H1/H4/D1 joined with `close_time <= t`).")
     w(f"* **Leakage checks:** features recomputed with the last 20 days of data removed differ from the full run by at most "
       f"**{checks['causality_max_abs_diff']:.2e}** (must be 0); 15m targets equal the next contiguous M15 close in "
-      f"**{100 * checks['target_15m_match_frac']:.2f}%** of {checks['target_15m_checked']:,} checked rows; M1/M15 entry-price mismatch "
+      f"**{100 * checks['target_15m_match_frac']:.2f}%** of {checks['target_15m_checked']:,} checked rows (the rest are the last bar before a weekend: "
+      "the broker's M1 feed stops ~5 min before that M15 bar closes, so the trading-clock horizon ends just after the Sunday re-open); M1/M15 entry-price mismatch "
       f"{100 * checks['s0_mismatch_frac']:.3f}%.")
     w(f"* **Targets:** log-return from S0 (M15 close) to the last M1 close at t+h on a trading clock (weekend closures skipped). "
       f"Barriers on M1 high/low with spread: up barrier = S0 + ${C.TP_USD:.2f} + ${C.SPREAD_USD:.2f}, down barrier = S0 − ${C.SL_USD:.2f} + ${C.SPREAD_USD:.2f} "
@@ -76,6 +77,29 @@ def write_report(meta, checks, folds, summ, by_fold, dm, of, fc, weights, fits, 
         "VaR95 $": f["VaR95_usd"].values, "CVaR95 $": f["CVaR95_usd"].values,
     })
     w(_md(t, ".2f"))
+    w("")
+    w("**How far to trust each row** (computed from the out-of-sample folds in sections 2–5, not from this forecast):\n")
+    dmm = dm[dm.model == E.MAIN].set_index("horizon")
+    mo = oos[oos.model == E.MAIN].set_index("horizon")
+    rel = []
+    for h in f.index:
+        r, d_ = mo.loc[h], dmm.loc[h]
+        sk, pv = r["CRPS_skill_vs_RW_pct"], d_["DM_CRPS_vs_RW_p"]
+        dist = (f"better than random walk ({sk:+.1f}%, p={pv:.3f})" if sk > 0 and pv < 0.05 else
+                f"worse than random walk ({sk:+.1f}%, p={pv:.3f})" if sk < 0 and pv < 0.05 else
+                f"not significantly different from random walk ({sk:+.1f}%, p={pv:.2f})")
+        best_const = max(r["UpRate_pct"], 100 - r["UpRate_pct"])
+        edge = r["DirAcc_pct"] - best_const
+        direc = (f"no edge ({edge:+.1f} pp vs always-{'up' if r['UpRate_pct'] >= 50 else 'down'})" if edge < 1 else f"edge {edge:+.1f} pp")
+        if r["ECE_dir_pct"] > 5:
+            direc += f"; poorly calibrated (ECE {r['ECE_dir_pct']:.1f}%), read P(up) as ~50%"
+        cov = "calibrated" if abs(r["PIC90_pct"] - 90) < 1.5 and abs(r["PIC95_pct"] - 95) < 1.5 else "miscalibrated"
+        bsk = r.get("BarBrier_skill_vs_RW_pct", np.nan)
+        rel.append({"Horizon": h, "Price distribution / intervals": dist,
+                    "90/95% PI coverage": f"{r['PIC90_pct']:.1f} / {r['PIC95_pct']:.1f} ({cov})",
+                    "P(up) / P(down)": direc,
+                    "Barrier probs vs vol-only baseline": f"{bsk:+.1f}% Brier skill"})
+    w(_md(pd.DataFrame(rel)))
     w("")
     if live_meta:
         w(f"Forecast data: fresh MT5 pull at {live_meta['pulled_at_utc'][:19]} UTC, latest closed M15 bar "
@@ -120,8 +144,13 @@ def write_report(meta, checks, folds, summ, by_fold, dm, of, fc, weights, fits, 
 
     # ---------------------------------------------------------------- all horizons
     w("## 3. All horizons — out-of-sample\n")
-    w("### 3a. Directional accuracy (%) — OOS (RW-EWMA row = share of up-moves, i.e. the always-up baseline)\n")
-    w(_md(oos.pivot(index="model", columns="horizon", values="DirAcc_pct").reindex(order)[C.HORIZON_NAMES].reset_index(), ".2f"))
+    w("### 3a. Directional accuracy (%) — OOS\n")
+    w("RW-EWMA / GARCH rows equal the share of up-moves (the always-up baseline); the last row is the better of always-up and "
+      "always-down for each test period, picked with hindsight, so it is a demanding bar for a directional model.\n")
+    da = oos.pivot(index="model", columns="horizon", values="DirAcc_pct").reindex(order)[C.HORIZON_NAMES]
+    up = oos[oos.model == E.BENCH].set_index("horizon")["UpRate_pct"].reindex(C.HORIZON_NAMES)
+    da.loc["Best constant baseline"] = np.maximum(up, 100 - up).values
+    w(_md(da.reset_index(), ".2f"))
     w("\n### 3b. CRPS skill vs RW-EWMA (%) — OOS (higher is better)\n")
     w(_md(oos.pivot(index="model", columns="horizon", values="CRPS_skill_vs_RW_pct").reindex(order)[C.HORIZON_NAMES].reset_index(), ".2f"))
     w("\n### 3c. 90% / 95% prediction-interval coverage (%) — OOS (targets 90 / 95)\n")
@@ -158,7 +187,7 @@ def write_report(meta, checks, folds, summ, by_fold, dm, of, fc, weights, fits, 
     w(_md(po, ".3f"))
     w("\n**Flag count by model across all horizons:**\n")
     cnt = of.assign(flagged=of.overfit_flags != "").groupby("model")["flagged"].sum().reindex(order)
-    detail = of[of.overfit_flags != ""].groupby("model").apply(lambda g: "; ".join(f"{h}:{fl}" for h, fl in zip(g.horizon, g.overfit_flags)))
+    detail = of[of.overfit_flags != ""].groupby("model")[["horizon", "overfit_flags"]].apply(lambda g: "; ".join(f"{h}:{fl}" for h, fl in zip(g.horizon, g.overfit_flags)))
     w(_md(pd.DataFrame({"model": cnt.index, "horizons flagged (of 7)": cnt.values,
                         "details": [detail.get(mm, "") for mm in cnt.index]})))
     w("")
@@ -185,15 +214,19 @@ def write_report(meta, checks, folds, summ, by_fold, dm, of, fc, weights, fits, 
     wfold = "final_live" if (weights["fold"] == "final_live").any() else "final"
     ww = weights[(weights["stack"] == E.MAIN) & (weights["fold"] == wfold)]
     w("Mean weights: convex combination (non-negative, sum 1) fitted by least squares on validation; scale weights form the log-linear pool of predictive scales.\n")
+    w("**Mean (location) weights**\n")
     w(_md(ww.pivot(index="model", columns="horizon", values="w_mean")[C.HORIZON_NAMES].reset_index(), ".3f"))
-    w("")
+    w("\n**Scale (volatility) weights**\n")
     w(_md(ww.pivot(index="model", columns="horizon", values="w_scale")[C.HORIZON_NAMES].reset_index(), ".3f"))
     w("")
 
     # ---------------------------------------------------------------- notes
     w("## 8. How to read these results\n")
-    w("* **Direction is close to a coin flip.** Read the DirAcc table against the RW-EWMA row (the up-move base rate) and "
-      "against 50%. Edges of 1–2 pp on 5k-sample folds are within noise unless DM / fold stability agree.")
+    w("* **Direction is close to a coin flip.** Compare DirAcc with the best-constant row of table 3a, not with 50%. "
+      "Directional Brier ≈ 0.250 and log-loss ≈ 0.693 (= ln 2) are the values of a 50/50 guess; no model moves them.")
+    w("* **Long horizons (4h–24h):** the ensemble's P(up) is poorly calibrated out of sample and its CRPS is no better, or worse, "
+      "than the random walk's. The models' drift learnt on 2024–25 data does not carry into the 2026 test period. "
+      "These rows are reported, not tuned away: changing the method after seeing the OOS results would invalidate them.")
     w("* **Where the models do add value is the shape of the distribution** — volatility timing (session, regime), "
       "tails, and interval width — which shows up in CRPS / NLL skill and calibrated PIC, and in barrier probabilities, "
       "which depend mostly on volatility.")
@@ -204,5 +237,5 @@ def write_report(meta, checks, folds, summ, by_fold, dm, of, fc, weights, fits, 
       "inside a minute is unknown and resolved conservatively.")
     w("")
     w("## 9. Fit times\n")
-    w(_md(fits.pivot(index="model", columns="fold", values="fit_seconds").reindex(order).reset_index(), ".0f"))
+    w(_md(fits.pivot(index="model", columns="fold", values="fit_seconds").reindex([o for o in order if not o.startswith("Stack")]).reset_index(), ".0f"))
     (C.RESULTS_DIR / "REPORT.md").write_text("\n".join(L), encoding="utf-8")
