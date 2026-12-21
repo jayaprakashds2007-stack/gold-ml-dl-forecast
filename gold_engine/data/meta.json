@@ -1,0 +1,90 @@
+{
+  "source": "MT5 MavenTrade Limited",
+  "pulled_at_utc": "2026-12-18T13:27:00.550890+00:00",
+  "tick_time_server": 1797600420,
+  "bid": 3652.16,
+  "ask": 3652.56,
+  "server_minus_utc_now_h": -0.0,
+  "digits": 2,
+  "point": 0.01,
+  "contract_size": 100.0,
+  "cleaning": {
+    "M1": {
+      "raw": 990000,
+      "duplicates": 0,
+      "invalid_ohlc": 0,
+      "extreme_bars_flagged": 90,
+      "clean": 990000,
+      "dropped_forming_bar": 1,
+      "closure_gaps": 165,
+      "first_utc": "2024-03-04 07:38:00",
+      "last_close_utc": "2026-12-18 13:27:00"
+    },
+    "M15": {
+      "raw": 200000,
+      "duplicates": 0,
+      "invalid_ohlc": 0,
+      "extreme_bars_flagged": 21,
+      "clean": 200000,
+      "dropped_forming_bar": 1,
+      "closure_gaps": 512,
+      "first_utc": "2018-04-20 07:30:00",
+      "last_close_utc": "2026-12-18 13:15:00"
+    },
+    "H1": {
+      "raw": 126258,
+      "duplicates": 0,
+      "invalid_ohlc": 0,
+      "extreme_bars_flagged": 6,
+      "clean": 126258,
+      "dropped_forming_bar": 1,
+      "closure_gaps": 1310,
+      "first_utc": "2004-06-11 05:00:00",
+      "last_close_utc": "2026-12-18 13:00:00"
+    },
+    "H4": {
+      "raw": 34683,
+      "duplicates": 0,
+      "invalid_ohlc": 0,
+      "extreme_bars_flagged": 0,
+      "clean": 34683,
+      "dropped_forming_bar": 1,
+      "closure_gaps": 1266,
+      "first_utc": "2004-06-11 02:00:00",
+      "last_close_utc": "2026-12-18 12:00:00"
+    },
+    "D1": {
+      "raw": 5981,
+      "duplicates": 0,
+      "invalid_ohlc": 0,
+      "extreme_bars_flagged": 0,
+      "clean": 5981,
+      "dropped_forming_bar": 1,
+      "closure_gaps": 1202,
+      "first_utc": "2004-06-10 22:00:00",
+      "last_close_utc": "2026-12-18 00:00:00"
+    }
+  },
+  "utc_offset_first": 2.0,
+  "utc_offset_last": 0.0,
+  "utc_offset_changes": {
+    "2018-10-26": 1.0,
+    "2018-11-05": 2.0,
+    "2018-11-06": 1.0,
+    "2019-04-01": 2.0,
+    "2019-10-25": 1.0,
+    "2019-11-04": 2.0,
+    "2019-11-05": 1.0,
+    "2019-12-27": 2.0,
+    "2019-12-30": 0.0,
+    "2019-12-31": 1.0,
+    "2020-03-30": 2.0,
+    "2020-10-27": 1.0,
+    "2021-03-31": 2.0,
+    "2021-10-29": 1.0,
+    "2021-11-08": 0.0,
+    "2022-03-14": 1.0,
+    "2025-05-01": 2.0,
+    "2025-05-12": 0.0
+  }
+}
